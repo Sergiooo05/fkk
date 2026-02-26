@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NAPSTER</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#0a0a0a;--black2:#111111;--black3:#1a1a1a;--black4:#222222;--gdark:#2e2e2e;--gmid:#555555;--glight:#999999;--white:#f5f5f5;--wdim:#cccccc;--cherry:#C0392B;--cglow:rgba(192,57,43,0.28);--csubtle:rgba(192,57,43,0.09)}
+html,body{height:100%;background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:1fr 90px;height:100vh;width:100vw}
+.sidebar{grid-row:1/2;background:var(--black2);border-right:1px solid var(--gdark);display:flex;flex-direction:column;padding:28px 0;overflow:hidden}
+.logo{padding:0 24px 28px;border-bottom:1px solid var(--gdark)}
+.logo h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:5px;color:var(--white);line-height:1}
+.logo h1 span{color:var(--cherry)}
+.logo p{font-size:10px;font-family:'DM Mono',monospace;color:var(--glight);letter-spacing:2px;margin-top:4px;text-transform:uppercase}
+.nav-sec{padding:18px 16px 0}
+.nav-lbl{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:3px;color:var(--gmid);text-transform:uppercase;padding:0 8px;margin-bottom:8px}
+.ni{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;cursor:pointer;transition:all .2s;margin-bottom:2px;font-size:13.5px;color:var(--glight);position:relative;user-select:none}
+.ni:hover{background:var(--black3);color:var(--white)}
+.ni.active{background:var(--csubtle);color:var(--white);font-weight:500}
+.ni.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:60%;width:2px;background:var(--cherry);border-radius:2px}
+.ni svg{width:16px;height:16px;flex-shrink:0}
+.bdg{margin-left:auto;background:var(--cherry);color:white;font-size:9px;font-family:'DM Mono',monospace;padding:2px 6px;border-radius:10px}
+.pla{flex:1;overflow-y:auto;padding:18px 16px 0}
+.pla::-webkit-scrollbar{width:3px}
+.pla::-webkit-scrollbar-thumb{background:var(--gdark);border-radius:2px}
+.pli{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.pli:hover{background:var(--black3)}
+.plt{width:34px;height:34px;border-radius:4px;flex-shrink:0;overflow:hidden}
+.pln{font-size:12.5px;font-weight:500;color:var(--wdim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plm{font-size:11px;color:var(--gmid);font-family:'DM Mono',monospace}
+.sbf{padding:14px 24px;border-top:1px solid var(--gdark);margin-top:auto}
+.uc{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 8px;border-radius:8px;transition:background .15s}
+.uc:hover{background:var(--black3)}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cherry),#8B0000);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.un{font-size:13px;font-weight:500;color:var(--wdim)}
+.up{font-size:10px;color:var(--cherry);font-family:'DM Mono',monospace;letter-spacing:1px}
+.main{grid-row:1/2;overflow-y:auto;background:var(--black)}
+.main::-webkit-scrollbar{width:4px}
+.main::-webkit-scrollbar-thumb{background:var(--gdark);border-radius:2px}
+.page{display:none}.page.active{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 32px 14px;position:sticky;top:0;background:linear-gradient(to bottom,var(--black) 80%,transparent);z-index:50}
+.ab{width:32px;height:32px;border-radius:50%;background:var(--black3);border:1px solid var(--gdark);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;color:var(--glight)}
+.ab:hover{background:var(--black4);color:var(--white)}
+.sbar{display:flex;align-items:center;gap:10px;background:var(--black3);border:1px solid var(--gdark);border-radius:20px;padding:8px 16px;width:280px;transition:border-color .2s;cursor:pointer}
+.sbar:hover{border-color:var(--gmid)}
+.sbar input{background:none;border:none;outline:none;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;cursor:pointer}
+.sbar input::placeholder{color:var(--gmid)}
+.tbr{display:flex;align-items:center;gap:12px}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--gdark);background:var(--black3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--glight);transition:all .15s;position:relative}
+.ib:hover{color:var(--white);border-color:var(--gmid)}
+.ndb{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--cherry);border:2px solid var(--black2)}
+.drop{position:fixed;top:68px;right:32px;background:var(--black3);border:1px solid var(--gdark);border-radius:12px;width:230px;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.8);z-index:500;display:none}
+.drop.open{display:block;animation:di .18s ease}
+@keyframes di{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.dh{padding:10px 12px 14px;border-bottom:1px solid var(--gdark);display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.dav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--cherry),#8B0000);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:white;flex-shrink:0}
+.dn{font-size:13px;font-weight:600;color:var(--white)}
+.de{font-size:11px;color:var(--glight);font-family:'DM Mono',monospace}
+.di{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--glight);transition:all .15s}
+.di:hover{background:var(--black4);color:var(--white)}
+.di svg{width:14px;height:14px;flex-shrink:0}
+.ddiv{height:1px;background:var(--gdark);margin:5px 0}
+.di.red{color:var(--cherry)}
+.di.red:hover{background:var(--csubtle)}
+.np2{position:fixed;top:68px;right:78px;background:var(--black3);border:1px solid var(--gdark);border-radius:12px;width:290px;box-shadow:0 20px 60px rgba(0,0,0,.8);z-index:500;display:none;overflow:hidden}
+.np2.open{display:block;animation:di .18s ease}
+.nh{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--gdark)}
+.nt{font-size:13px;font-weight:600;color:var(--white)}
+.nc{font-size:11px;font-family:'DM Mono',monospace;color:var(--cherry);cursor:pointer}
+.nc:hover{text-decoration:underline}
+.nitem{padding:11px 16px;border-bottom:1px solid var(--gdark);cursor:pointer;display:flex;gap:10px;transition:background .15s}
+.nitem:hover{background:var(--black4)}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--cherry);margin-top:5px;flex-shrink:0}
+.ndot.r{background:var(--gmid)}
+.ntxt{font-size:12.5px;color:var(--wdim);line-height:1.4}
+.ntime{font-size:10px;font-family:'DM Mono',monospace;color:var(--gmid);margin-top:3px}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:600;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mbg.open{display:flex}
+.modal{background:var(--black3);border:1px solid var(--gdark);border-radius:16px;width:460px;max-height:78vh;display:flex;flex-direction:column;animation:mi .22s ease;box-shadow:0 40px 100px rgba(0,0,0,.9)}
+@keyframes mi{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.mh{display:flex;align-items:center;gap:16px;padding:18px 20px 14px;border-bottom:1px solid var(--gdark)}
+.ma{width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.mt{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--white)}
+.mm{font-size:12px;color:var(--glight);margin-top:3px}
+.mc{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--gdark);background:none;color:var(--glight);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.mc:hover{background:var(--black4);color:var(--white)}
+.mb{overflow-y:auto;padding:8px 0}
+.mb::-webkit-scrollbar{width:3px}
+.mb::-webkit-scrollbar-thumb{background:var(--gdark)}
+.mtr{display:flex;align-items:center;gap:12px;padding:8px 20px;cursor:pointer;transition:background .15s}
+.mtr:hover{background:var(--black4)}
+.mtn{font-size:13px;font-weight:500;color:var(--white)}
+.mtn.now{color:var(--cherry)}
+.mta{font-size:11.5px;color:var(--glight)}
+.md{margin-left:auto;font-size:12px;font-family:'DM Mono',monospace;color:var(--gmid)}
+.greeting{padding:0 32px;margin-top:24px}
+.gt{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:3px;color:var(--gmid);text-transform:uppercase;margin-bottom:5px}
+.gl{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:3px;line-height:1}
+.gl span{color:var(--cherry)}
+.chips{display:flex;gap:9px;padding:0 32px;margin-top:18px;flex-wrap:wrap}
+.chip{background:var(--black3);border:1px solid var(--gdark);border-radius:20px;padding:7px 14px;cursor:pointer;transition:all .15s;font-size:12px;color:var(--glight);font-family:'DM Mono',monospace;display:flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--gmid)}
+.chip.on{border-color:var(--cherry);background:var(--csubtle);color:var(--white)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--gmid)}
+.chip.on .dot{background:var(--cherry)}
+.qg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 32px;margin-top:18px}
+.qc{background:var(--black3);border:1px solid var(--gdark);border-radius:8px;display:flex;align-items:center;overflow:hidden;cursor:pointer;transition:background .15s,border-color .15s;height:56px}
+.qc:hover{background:var(--black4);border-color:var(--gmid)}
+.qc:hover .qp{opacity:1}
+.qi{width:56px;height:56px;flex-shrink:0}
+.qn{padding:0 14px;font-size:13px;font-weight:600;color:var(--white);flex:1}
+.qp{margin-right:10px;width:28px;height:28px;border-radius:50%;background:var(--cherry);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;flex-shrink:0}
+.sec{padding:26px 32px 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.st{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--white)}
+.sl{font-size:11px;font-family:'DM Mono',monospace;color:var(--cherry);cursor:pointer;text-transform:uppercase}
+.c5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.c4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mc2{cursor:pointer;transition:transform .2s}
+.mc2:hover{transform:translateY(-4px)}
+.mc2:hover .cov{opacity:1}
+.cvr{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;margin-bottom:9px}
+.cov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:9px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+.mp{width:34px;height:34px;border-radius:50%;background:var(--cherry);display:flex;align-items:center;justify-content:center}
+.ct{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{font-size:11.5px;color:var(--glight);margin-top:2px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hc{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .25s}
+.hc:hover{transform:scale(1.015)}
+.hc:hover .hov{opacity:1}
+.hbg{width:100%;height:100%;position:absolute;inset:0}
+.hcon{position:absolute;bottom:0;left:0;right:0;padding:18px;background:linear-gradient(to top,rgba(0,0,0,.9),transparent)}
+.htag{display:inline-block;background:var(--cherry);color:white;font-size:9px;font-family:'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:3px;margin-bottom:7px}
+.hti{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;line-height:1;color:var(--white)}
+.hsb{font-size:12px;color:var(--wdim);margin-top:3px}
+.hov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);opacity:0;transition:opacity .2s}
+.pc{width:52px;height:52px;border-radius:50%;background:var(--cherry);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px var(--cglow)}
+.tabs{display:flex;gap:4px;padding:0 32px;margin-top:26px;border-bottom:1px solid var(--gdark)}
+.tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--gmid);cursor:pointer;position:relative;transition:color .15s}
+.tab:hover{color:var(--wdim)}
+.tab.active{color:var(--white)}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--cherry);border-radius:2px 2px 0 0}
+.tl{display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:32px 40px 1fr 80px 60px 50px;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background .15s;margin-bottom:2px}
+.tr:hover{background:var(--black3)}
+.tr:hover .tnum{display:none}
+.tr:hover .tpi{display:flex}
+.tnum{font-family:'DM Mono',monospace;font-size:13px;color:var(--gmid);text-align:center}
+.tpi{display:none;align-items:center;justify-content:center;color:var(--white)}
+.tth{width:40px;height:40px;border-radius:4px;overflow:hidden}
+.tn{font-size:13.5px;font-weight:500;color:var(--white)}
+.tn.now{color:var(--cherry)}
+.tar{font-size:12px;color:var(--glight);margin-top:1px}
+.talb{font-size:12px;color:var(--gmid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'DM Mono',monospace}
+.tdur{font-size:12px;font-family:'DM Mono',monospace;color:var(--gmid);text-align:right}
+.thrt{display:flex;justify-content:center;color:var(--gdark);transition:color .15s;cursor:pointer}
+.tr:hover .thrt{color:var(--gmid)}
+.thrt.lk{color:var(--cherry)!important}
+.tlh{display:grid;grid-template-columns:32px 40px 1fr 80px 60px 50px;gap:12px;padding:0 12px 8px;border-bottom:1px solid var(--gdark);margin-bottom:4px}
+.th{font-size:10px;font-family:'DM Mono',monospace;color:var(--gmid);letter-spacing:1.5px;text-transform:uppercase}
+.sp{padding:0 32px 40px}
+.sbig{display:flex;align-items:center;gap:14px;background:var(--black3);border:1px solid var(--gdark);border-radius:12px;padding:13px 18px;margin-top:14px;transition:border-color .2s}
+.sbig:focus-within{border-color:var(--cherry)}
+.sbig input{background:none;border:none;outline:none;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;width:100%}
+.sbig input::placeholder{color:var(--gmid)}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}
+.gc{border-radius:10px;padding:18px 14px;cursor:pointer;height:86px;display:flex;align-items:flex-end;transition:transform .2s}
+.gc:hover{transform:scale(1.03)}
+.gc span{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;color:white}
+.srl{display:flex;flex-direction:column;gap:3px;margin-top:12px}
+.sri{display:flex;align-items:center;gap:13px;padding:9px 12px;border-radius:8px;cursor:pointer;transition:background .15s}
+.sri:hover{background:var(--black3)}
+.sra{width:44px;height:44px;border-radius:6px;overflow:hidden;flex-shrink:0}
+.srn{font-size:13.5px;font-weight:600;color:var(--white)}
+.srm{font-size:12px;color:var(--glight);margin-top:1px}
+.srd{margin-left:auto;font-size:12px;font-family:'DM Mono',monospace;color:var(--gmid)}
+.bp{padding:0 32px 40px}
+.bc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.bcat{border-radius:12px;height:116px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s}
+.bcat:hover{transform:translateY(-3px)}
+.bcat::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),transparent)}
+.bct{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:white;position:relative;z-index:1}
+.bcs{font-size:11px;color:rgba(255,255,255,.65);font-family:'DM Mono',monospace;position:relative;z-index:1;margin-top:2px}
+.pp{padding:0 32px 40px}
+.ph{display:flex;align-items:flex-end;gap:26px;padding:28px 0 24px;border-bottom:1px solid var(--gdark)}
+.pav{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--cherry),#8B0000);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:white;flex-shrink:0;box-shadow:0 0 36px var(--cglow)}
+.plbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--gmid);letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.pnm{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:4px;color:var(--white);line-height:1}
+.psub{font-size:12px;color:var(--glight);font-family:'DM Mono',monospace;margin-top:5px}
+.pst{display:flex;gap:28px;margin-top:12px}
+.psi{text-align:center}
+.psn{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--cherry)}
+.psl{font-size:10px;font-family:'DM Mono',monospace;color:var(--glight);letter-spacing:1px;text-transform:uppercase}
+.ebt{margin-left:auto;padding:8px 18px;border:1px solid var(--gdark);background:none;border-radius:20px;color:var(--wdim);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;align-self:center}
+.ebt:hover{border-color:var(--white);color:var(--white)}
+.ag2{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}
+.ac{text-align:center;cursor:pointer;transition:transform .2s}
+.ac:hover{transform:translateY(-4px)}
+.aav{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:9px}
+.an{font-size:13px;font-weight:600;color:var(--white)}
+.ag3{font-size:11px;color:var(--glight);margin-top:1px}
+.ral{display:flex;flex-direction:column;gap:3px;margin-top:12px}
+.rai{display:flex;align-items:center;gap:13px;padding:9px 12px;border-radius:8px;cursor:pointer;transition:background .15s}
+.rai:hover{background:var(--black3)}
+.raa{width:42px;height:42px;border-radius:6px;overflow:hidden;flex-shrink:0}
+.ran{font-size:13px;font-weight:500;color:var(--white)}
+.ram{font-size:11.5px;color:var(--glight);margin-top:1px}
+.rat{margin-left:auto;font-size:11px;font-family:'DM Mono',monospace;color:var(--gmid)}
+.pst2{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:3px;color:var(--white);margin-top:26px;margin-bottom:14px}
+.player{grid-column:1/3;background:var(--black2);border-top:1px solid var(--gdark);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 22px;gap:14px}
+.npl{display:flex;align-items:center;gap:13px}
+.npa{width:52px;height:52px;border-radius:6px;overflow:hidden;flex-shrink:0;position:relative}
+.vnl{position:absolute;right:-16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:conic-gradient(from 0deg,#1a1a1a 0deg,#333 45deg,#1a1a1a 90deg,#333 135deg,#1a1a1a 180deg,#333 225deg,#1a1a1a 270deg,#333 315deg);opacity:.7;animation:sp 4s linear infinite;animation-play-state:paused}
+.vnl::after{content:'';position:absolute;inset:28%;border-radius:50%;background:var(--black2)}
+.vnl.go{animation-play-state:running}
+@keyframes sp{to{transform:translateY(-50%) rotate(360deg)}}
+.npt{font-size:13.5px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.npar{font-size:11.5px;color:var(--glight)}
+.npac{display:flex;align-items:center;gap:13px;margin-left:10px}
+.hbtn{cursor:pointer;color:var(--cherry);transition:transform .15s;display:flex}
+.hbtn:hover{transform:scale(1.2)}
+.hbtn.off{color:var(--gmid)}
+.wf{display:flex;align-items:center;gap:2px;height:18px}
+.wf span{display:block;width:2px;background:var(--cherry);border-radius:2px;animation:wv 1.2s ease-in-out infinite}
+.wf.p span{animation-play-state:paused}
+@keyframes wv{0%,100%{height:4px;opacity:.4}50%{height:15px;opacity:1}}
+.wf span:nth-child(1){animation-delay:0s}.wf span:nth-child(2){animation-delay:.1s}.wf span:nth-child(3){animation-delay:.2s}.wf span:nth-child(4){animation-delay:.3s}.wf span:nth-child(5){animation-delay:.15s}.wf span:nth-child(6){animation-delay:.05s}
+.pc2{display:flex;flex-direction:column;align-items:center;gap:9px}
+.cr{display:flex;align-items:center;gap:18px}
+.cb{background:none;border:none;cursor:pointer;color:var(--gmid);display:flex;align-items:center;justify-content:center;transition:color .15s;padding:4px;border-radius:4px}
+.cb:hover{color:var(--white)}
+.cb.on{color:var(--cherry)}
+.pb{width:40px;height:40px;border-radius:50%;background:var(--white);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--black);transition:all .15s;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.pb:hover{background:var(--cherry);color:white;box-shadow:0 2px 20px var(--cglow);transform:scale(1.06)}
+.pr{display:flex;align-items:center;gap:11px;width:100%;max-width:380px}
+.tm{font-size:11px;font-family:'DM Mono',monospace;color:var(--gmid);min-width:32px}
+.pgb{flex:1;height:3px;background:var(--gdark);border-radius:2px;cursor:pointer;transition:height .15s}
+.pgb:hover{height:5px}
+.pgf{height:100%;border-radius:2px;background:var(--white);position:relative;transition:background .2s}
+.pgb:hover .pgf{background:var(--cherry)}
+.pgf::after{content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--cherry);opacity:0;transition:opacity .15s}
+.pgb:hover .pgf::after{opacity:1}
+.pright{display:flex;align-items:center;justify-content:flex-end;gap:13px}
+.vr{display:flex;align-items:center;gap:8px}
+.vb{width:76px;height:3px;background:var(--gdark);border-radius:2px;cursor:pointer;transition:height .15s}
+.vb:hover{height:5px}
+.vf{height:100%;background:var(--wdim);border-radius:2px}
+.mbtn{background:none;border:none;cursor:pointer;color:var(--gmid);transition:color .15s;display:flex;align-items:center}
+.mbtn:hover{color:var(--white)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><h1>NAP<span>STER</span></h1><p>Your universe of sound</p></div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Discover</div>
+    <div class="ni active" data-nav="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="ni" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Search</div>
+    <div class="ni" data-nav="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Browse<span class="bdg">New</span></div>
+    <div class="ni" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Radio</div>
+  </div>
+  <div class="nav-sec" style="margin-top:18px">
+    <div class="nav-lbl">Your Library</div>
+    <div class="ni" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Liked Songs</div>
+    <div class="ni" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Albums</div>
+    <div class="ni" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Artists</div>
+  </div>
+  <div class="pla">
+    <div class="nav-lbl" style="padding:0 12px;margin-bottom:10px">Recent Playlists</div>
+    <div class="pli" data-pl="0"><div class="plt"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="pg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#1a1a1a"/></linearGradient></defs><rect width="34" height="34" fill="url(#pg1)" rx="4"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="14">🔥</text></svg></div><div><div class="pln">Late Night Drive</div><div class="plm">24 tracks</div></div></div>
+    <div class="pli" data-pl="1"><div class="plt"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="pg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#555"/></linearGradient></defs><rect width="34" height="34" fill="url(#pg2)" rx="4"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="14">🖤</text></svg></div><div><div class="pln">Dark Academia</div><div class="plm">18 tracks</div></div></div>
+    <div class="pli" data-pl="2"><div class="plt"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="pg3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B0000"/><stop offset="100%" stop-color="#2a2a2a"/></linearGradient></defs><rect width="34" height="34" fill="url(#pg3)" rx="4"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="14">🎸</text></svg></div><div><div class="pln">Alt Rock Essentials</div><div class="plm">41 tracks</div></div></div>
+    <div class="pli" data-pl="3"><div class="plt"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="pg4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#444"/></linearGradient></defs><rect width="34" height="34" fill="url(#pg4)" rx="4"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="14">🌙</text></svg></div><div><div class="pln">Midnight Jazz</div><div class="plm">30 tracks</div></div></div>
+    <div class="pli" data-pl="4"><div class="plt"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="pg5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B03030"/><stop offset="100%" stop-color="#111"/></linearGradient></defs><rect width="34" height="34" fill="url(#pg5)" rx="4"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="14">⚡</text></svg></div><div><div class="pln">Power Hour</div><div class="plm">55 tracks</div></div></div>
+  </div>
+  <div class="sbf"><div class="uc" id="sbUser"><div class="av">A</div><div><div class="un">Alex Monroe</div><div class="up">PRO · UNLIMITED</div></div></div></div>
+</aside>
+
+<main class="main" id="mainEl">
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="topbar">
+      <div style="display:flex;gap:8px"><div class="ab" data-nav="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div><div class="ab" data-nav="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+      <div class="sbar" data-nav="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search artists, songs, podcasts…" readonly/></div>
+      <div class="tbr"><div class="ib" id="nb1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="ndb"></div></div><div class="ib" id="pb1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-nav="home">Home</div>
+      <div class="tab" data-nav="browse">Trending</div>
+      <div class="tab" data-nav="browse">New Releases</div>
+      <div class="tab" data-nav="home">Podcasts</div>
+      <div class="tab" data-nav="browse">Charts</div>
+    </div>
+    <div class="greeting"><div class="gt" id="gtime">Loading…</div><div class="gl">Good Evening, <span>Alex.</span></div></div>
+    <div class="chips">
+      <div class="chip on"><div class="dot"></div>All Music</div>
+      <div class="chip"><div class="dot"></div>Rock &amp; Alt</div>
+      <div class="chip"><div class="dot"></div>Jazz</div>
+      <div class="chip"><div class="dot"></div>Electronic</div>
+      <div class="chip"><div class="dot"></div>Hip-Hop</div>
+      <div class="chip"><div class="dot"></div>Classical</div>
+    </div>
+    <div class="qg">
+      <div class="qc" data-track="0"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#111"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg1)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">🔥</text></svg></div><span class="qn">Today's Hot Hits</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      <div class="qc" data-pl="0"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#555"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg2)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">🖤</text></svg></div><span class="qn">Liked Songs</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      <div class="qc" data-pl="1"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#777"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg3)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">🎵</text></svg></div><span class="qn">Daily Mix 1</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      <div class="qc" data-pl="2"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B0000"/><stop offset="100%" stop-color="#2a2a2a"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg4)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">🎸</text></svg></div><span class="qn">Rock Classics</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      <div class="qc" data-pl="3"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#444"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg5)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">🌙</text></svg></div><span class="qn">Sleep &amp; Chill</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      <div class="qc" data-pl="4"><div class="qi"><svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="qg6" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#444"/><stop offset="100%" stop-color="#999"/></linearGradient></defs><rect width="56" height="56" fill="url(#qg6)"/><text x="50%" y="64%" text-anchor="middle" fill="white" font-size="22">⚡</text></svg></div><span class="qn">Energy Boost</span><div class="qp"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+    </div>
+    <div class="sec" style="margin-top:6px">
+      <div class="sh"><span class="st">FEATURED TODAY</span><span class="sl">See all →</span></div>
+      <div class="hgrid">
+        <div class="hc" data-track="5" style="height:220px"><svg class="hbg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="hg1" cx="30%" cy="40%"><stop offset="0%" stop-color="#C0392B" stop-opacity=".9"/><stop offset="60%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#0a0a0a"/></radialGradient></defs><rect width="600" height="220" fill="url(#hg1)"/><circle cx="80" cy="110" r="70" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></svg><div class="hcon"><div class="htag">Album of the Week</div><div class="hti">THE DARK SIDE</div><div class="hsb">Pink Floyd · 1973 · Remastered</div></div><div class="hov"><div class="pc"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="hc" data-track="1" style="height:103px"><svg class="hbg" viewBox="0 0 600 103" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="hg2" cx="70%" cy="50%"><stop offset="0%" stop-color="#555" stop-opacity=".9"/><stop offset="100%" stop-color="#111"/></radialGradient></defs><rect width="600" height="103" fill="url(#hg2)"/></svg><div class="hcon" style="padding:13px"><div class="htag">New Release</div><div class="hti" style="font-size:19px">MIDNIGHT ECHOES</div></div><div class="hov"><div class="pc" style="width:42px;height:42px"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div>
+          <div class="hc" data-track="2" style="height:103px"><svg class="hbg" viewBox="0 0 600 103" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="hg3" cx="30%" cy="50%"><stop offset="0%" stop-color="#8B0000" stop-opacity=".8"/><stop offset="100%" stop-color="#111"/></radialGradient></defs><rect width="600" height="103" fill="url(#hg3)"/></svg><div class="hcon" style="padding:13px"><div class="htag">Top Artist</div><div class="hti" style="font-size:19px">ARCTIC MONKEYS</div></div><div class="hov"><div class="pc" style="width:42px;height:42px"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh"><span class="st">RECENTLY PLAYED</span><span class="sl">See all →</span></div>
+      <div class="c5">
+        <div class="mc2" data-track="2"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#111"/></linearGradient></defs><rect width="160" height="160" fill="url(#cg1)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="80">♪</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">AM</div><div class="cs">Arctic Monkeys</div></div>
+        <div class="mc2" data-track="1"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#888"/></linearGradient></defs><rect width="160" height="160" fill="url(#cg2)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="80">♫</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">OK Computer</div><div class="cs">Radiohead</div></div>
+        <div class="mc2" data-track="3"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="cg3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B0000"/><stop offset="100%" stop-color="#333"/></linearGradient></defs><rect width="160" height="160" fill="url(#cg3)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="80">🎵</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Nevermind</div><div class="cs">Nirvana</div></div>
+        <div class="mc2" data-track="4"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="cg4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#444"/><stop offset="100%" stop-color="#111"/></linearGradient></defs><rect width="160" height="160" fill="url(#cg4)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="80">♩</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Kind of Blue</div><div class="cs">Miles Davis</div></div>
+        <div class="mc2" data-track="5"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="cg5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#C0392B"/></linearGradient></defs><rect width="160" height="160" fill="url(#cg5)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="80">🎸</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Led Zeppelin IV</div><div class="cs">Led Zeppelin</div></div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:26px;padding-bottom:40px">
+      <div class="sh"><span class="st">TRENDING TRACKS</span><span class="sl">Full chart →</span></div>
+      <div class="tlh"><div class="th">#</div><div class="th"></div><div class="th">Title</div><div class="th">Album</div><div class="th">Duration</div><div class="th"></div></div>
+      <div class="tl" id="trackList"></div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="page" id="page-search">
+    <div class="topbar">
+      <div style="display:flex;gap:8px"><div class="ab" data-nav="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div></div>
+      <div class="sbig"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Artists, songs, podcasts…" id="searchInput"/></div>
+      <div class="tbr"><div class="ib" id="nb2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="ndb"></div></div><div class="ib" id="pb2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div></div>
+    </div>
+    <div class="sp">
+      <div id="sdef"><div style="margin-top:6px"><span class="st">Browse Genres</span></div><div class="gg"><div class="gc" data-track="2" style="background:linear-gradient(135deg,#C0392B,#8B0000)"><span>Rock</span></div><div class="gc" data-track="4" style="background:linear-gradient(135deg,#2c2c2c,#555)"><span>Jazz</span></div><div class="gc" data-track="1" style="background:linear-gradient(135deg,#1a1a1a,#C0392B)"><span>Indie</span></div><div class="gc" data-track="3" style="background:linear-gradient(135deg,#333,#888)"><span>Electronic</span></div><div class="gc" data-track="3" style="background:linear-gradient(135deg,#8B0000,#333)"><span>Grunge</span></div><div class="gc" data-track="5" style="background:linear-gradient(135deg,#444,#C0392B)"><span>Classic Rock</span></div><div class="gc" data-track="0" style="background:linear-gradient(135deg,#1a1a1a,#444)"><span>Hip-Hop</span></div><div class="gc" data-track="4" style="background:linear-gradient(135deg,#C0392B,#333)"><span>Blues</span></div></div></div>
+      <div id="sres" style="display:none"><div style="margin-bottom:14px"><span class="st" id="shead">Results</span></div><div class="srl" id="slist"></div></div>
+    </div>
+  </div>
+
+  <!-- BROWSE -->
+  <div class="page" id="page-browse">
+    <div class="topbar">
+      <div style="display:flex;gap:8px"><div class="ab" data-nav="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div></div>
+      <div class="sbar" data-nav="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search…" readonly/></div>
+      <div class="tbr"><div class="ib" id="nb3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="ndb"></div></div><div class="ib" id="pb3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div></div>
+    </div>
+    <div class="bp">
+      <div class="greeting" style="padding:0;margin-top:6px"><div class="gl" style="font-size:32px">BROWSE</div></div>
+      <div class="sh" style="margin-top:20px;margin-bottom:0"><span class="st">CATEGORIES</span></div>
+      <div class="bc">
+        <div class="bcat" data-track="2" style="background:linear-gradient(135deg,#C0392B,#8B0000)"><div class="bct">Rock &amp; Alt</div><div class="bcs">12,400 tracks</div></div>
+        <div class="bcat" data-track="4" style="background:linear-gradient(135deg,#222,#555)"><div class="bct">Jazz &amp; Blues</div><div class="bcs">8,200 tracks</div></div>
+        <div class="bcat" data-track="1" style="background:linear-gradient(135deg,#333,#C0392B)"><div class="bct">Indie</div><div class="bcs">19,500 tracks</div></div>
+        <div class="bcat" data-track="3" style="background:linear-gradient(135deg,#1a1a1a,#333)"><div class="bct">Electronic</div><div class="bcs">24,100 tracks</div></div>
+        <div class="bcat" data-track="5" style="background:linear-gradient(135deg,#8B0000,#222)"><div class="bct">Classic Rock</div><div class="bcs">5,600 tracks</div></div>
+        <div class="bcat" data-track="0" style="background:linear-gradient(135deg,#444,#888)"><div class="bct">Hip-Hop</div><div class="bcs">31,700 tracks</div></div>
+      </div>
+      <div class="sh" style="margin-top:28px"><span class="st">NEW RELEASES</span><span class="sl">See all →</span></div>
+      <div class="c4">
+        <div class="mc2" data-track="0"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="nr1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#1a1a1a"/></linearGradient></defs><rect width="160" height="160" fill="url(#nr1)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="70">🔥</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Tranquility Base</div><div class="cs">Arctic Monkeys</div></div>
+        <div class="mc2" data-track="1"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="nr2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#999"/></linearGradient></defs><rect width="160" height="160" fill="url(#nr2)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="70">🌑</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Kid A Mnesia</div><div class="cs">Radiohead</div></div>
+        <div class="mc2" data-track="3"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="nr3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B0000"/><stop offset="100%" stop-color="#444"/></linearGradient></defs><rect width="160" height="160" fill="url(#nr3)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="70">⚡</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">In Utero</div><div class="cs">Nirvana</div></div>
+        <div class="mc2" data-track="4"><div class="cvr"><svg viewBox="0 0 160 160" width="100%" height="100%"><defs><linearGradient id="nr4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#C0392B"/></linearGradient></defs><rect width="160" height="160" fill="url(#nr4)"/><text x="50%" y="55%" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="70">🎷</text></svg><div class="cov"><div class="mp"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div></div><div class="ct">Bitches Brew</div><div class="cs">Miles Davis</div></div>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="topbar">
+      <div style="display:flex;gap:8px"><div class="ab" data-nav="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div></div>
+      <div></div>
+      <div class="tbr"><div class="ib" data-nav="home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    </div>
+    <div class="pp">
+      <div class="ph"><div class="pav">A</div><div><div class="plbl">Profile</div><div class="pnm">ALEX MONROE</div><div class="psub">PRO MEMBER · SINCE 2021 · TOKYO, JP</div><div class="pst"><div class="psi"><div class="psn">2.4K</div><div class="psl">Songs</div></div><div class="psi"><div class="psn">142</div><div class="psl">Playlists</div></div><div class="psi"><div class="psn">89</div><div class="psl">Artists</div></div><div class="psi"><div class="psn">1.2K</div><div class="psl">Hours</div></div></div></div><button class="ebt">Edit Profile</button></div>
+      <div class="pst2">TOP ARTISTS</div>
+      <div class="ag2">
+        <div class="ac" data-track="2"><div class="aav"><svg viewBox="0 0 120 120" width="100%" height="100%"><defs><radialGradient id="ag1"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#1a1a1a"/></radialGradient></defs><circle cx="60" cy="60" r="60" fill="url(#ag1)"/><text x="50%" y="58%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="50">🎸</text></svg></div><div class="an">Arctic Monkeys</div><div class="ag3">Indie Rock</div></div>
+        <div class="ac" data-track="1"><div class="aav"><svg viewBox="0 0 120 120" width="100%" height="100%"><defs><radialGradient id="ag2"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#111"/></radialGradient></defs><circle cx="60" cy="60" r="60" fill="url(#ag2)"/><text x="50%" y="58%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="50">🎵</text></svg></div><div class="an">Radiohead</div><div class="ag3">Alternative</div></div>
+        <div class="ac" data-track="3"><div class="aav"><svg viewBox="0 0 120 120" width="100%" height="100%"><defs><radialGradient id="ag3"><stop offset="0%" stop-color="#8B0000"/><stop offset="100%" stop-color="#2a2a2a"/></radialGradient></defs><circle cx="60" cy="60" r="60" fill="url(#ag3)"/><text x="50%" y="58%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="50">⚡</text></svg></div><div class="an">Nirvana</div><div class="ag3">Grunge</div></div>
+        <div class="ac" data-track="4"><div class="aav"><svg viewBox="0 0 120 120" width="100%" height="100%"><defs><radialGradient id="ag4"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#666"/></radialGradient></defs><circle cx="60" cy="60" r="60" fill="url(#ag4)"/><text x="50%" y="58%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="50">🎷</text></svg></div><div class="an">Miles Davis</div><div class="ag3">Jazz</div></div>
+        <div class="ac" data-track="5"><div class="aav"><svg viewBox="0 0 120 120" width="100%" height="100%"><defs><radialGradient id="ag5"><stop offset="0%" stop-color="#444"/><stop offset="100%" stop-color="#C0392B"/></radialGradient></defs><circle cx="60" cy="60" r="60" fill="url(#ag5)"/><text x="50%" y="58%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="50">🔥</text></svg></div><div class="an">Led Zeppelin</div><div class="ag3">Hard Rock</div></div>
+      </div>
+      <div class="pst2">RECENT ACTIVITY</div>
+      <div class="ral">
+        <div class="rai" data-track="2"><div class="raa"><svg viewBox="0 0 42 42" width="42" height="42"><defs><linearGradient id="ra1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#1a1a1a"/></linearGradient></defs><rect width="42" height="42" fill="url(#ra1)" rx="5"/></svg></div><div><div class="ran">505</div><div class="ram">Arctic Monkeys · AM</div></div><div class="rat">2 min ago</div></div>
+        <div class="rai" data-track="1"><div class="raa"><svg viewBox="0 0 42 42" width="42" height="42"><defs><linearGradient id="ra2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#666"/></linearGradient></defs><rect width="42" height="42" fill="url(#ra2)" rx="5"/></svg></div><div><div class="ran">Karma Police</div><div class="ram">Radiohead · OK Computer</div></div><div class="rat">1 hr ago</div></div>
+        <div class="rai" data-track="4"><div class="raa"><svg viewBox="0 0 42 42" width="42" height="42"><defs><linearGradient id="ra3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#777"/></linearGradient></defs><rect width="42" height="42" fill="url(#ra3)" rx="5"/></svg></div><div><div class="ran">So What</div><div class="ram">Miles Davis · Kind of Blue</div></div><div class="rat">3 hr ago</div></div>
+        <div class="rai" data-track="5"><div class="raa"><svg viewBox="0 0 42 42" width="42" height="42"><defs><linearGradient id="ra4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#444"/><stop offset="100%" stop-color="#C0392B"/></linearGradient></defs><rect width="42" height="42" fill="url(#ra4)" rx="5"/></svg></div><div><div class="ran">Stairway to Heaven</div><div class="ram">Led Zeppelin · IV</div></div><div class="rat">Yesterday</div></div>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+  </div>
+</main>
+
+<!-- PLAYER -->
+<footer class="player">
+  <div class="npl">
+    <div class="npa"><svg id="npSvg" viewBox="0 0 52 52" width="52" height="52"><defs><linearGradient id="npg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C0392B"/><stop offset="100%" stop-color="#1a1a1a"/></linearGradient></defs><rect width="52" height="52" fill="url(#npg)" rx="5"/><text x="50%" y="60%" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="26">♪</text></svg><div class="vnl" id="vinyl"></div></div>
+    <div><div class="npt" id="npT">505</div><div class="npar" id="npA">Arctic Monkeys · AM</div></div>
+    <div class="npac">
+      <div class="hbtn" id="hbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <div style="cursor:pointer;color:var(--gmid);display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
+      <div class="wf" id="wf"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="pc2">
+    <div class="cr">
+      <button class="cb" id="shuf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button>
+      <button class="cb" id="prev"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="pb" id="play"><svg id="pico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
+      <button class="cb" id="next"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="cb" id="rep"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+    </div>
+    <div class="pr"><span class="tm" id="ct">1:38</span><div class="pgb" id="pgb"><div class="pgf" id="pgf" style="width:38%"></div></div><span class="tm" id="tt">4:13</span></div>
+  </div>
+  <div class="pright">
+    <button class="mbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+    <button class="mbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></button>
+    <div class="vr"><svg id="vico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" style="cursor:pointer"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><div class="vb" id="vb"><div class="vf" id="vf" style="width:70%"></div></div></div>
+    <button class="mbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+  </div>
+</footer>
+</div>
+
+<!-- PROFILE DROPDOWN -->
+<div class="drop" id="pdd">
+  <div class="dh"><div class="dav">A</div><div><div class="dn">Alex Monroe</div><div class="de">alex@napster.com</div></div></div>
+  <div class="di" id="ddViewProfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>View Profile</div>
+  <div class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>Settings</div>
+  <div class="ddiv"></div>
+  <div class="di red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div class="np2" id="npanel">
+  <div class="nh"><span class="nt">Notifications</span><span class="nc" id="clrN">Clear all</span></div>
+  <div class="nitem"><div class="ndot"></div><div><div class="ntxt">Arctic Monkeys dropped a new single!</div><div class="ntime">5 min ago</div></div></div>
+  <div class="nitem"><div class="ndot"></div><div><div class="ntxt">Your playlist "Late Night Drive" was liked by 3 people</div><div class="ntime">1 hr ago</div></div></div>
+  <div class="nitem"><div class="ndot r"></div><div><div class="ntxt">Napster Pro membership renews in 7 days</div><div class="ntime">2 hr ago</div></div></div>
+  <div class="nitem"><div class="ndot r"></div><div><div class="ntxt">New mixtape from Radiohead available now</div><div class="ntime">Yesterday</div></div></div>
+</div>
+
+<!-- MODAL -->
+<div class="mbg" id="mbg">
+  <div class="modal">
+    <div class="mh"><div class="ma" id="mArt"></div><div><div class="mt" id="mTit"></div><div class="mm" id="mMet"></div></div><button class="mc" id="mClose">✕</button></div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+var TRACKS=[
+  {t:'Today\'s Mix',   ar:'Various Artists', al:'Compilation',   d:'3:45',c1:'#C0392B',c2:'#111',   s:225},
+  {t:'Karma Police',  ar:'Radiohead',        al:'OK Computer',   d:'4:21',c1:'#333',   c2:'#666',   s:261},
+  {t:'505',           ar:'Arctic Monkeys',   al:'AM',            d:'4:13',c1:'#C0392B',c2:'#1a1a1a',s:253},
+  {t:'Teen Spirit',   ar:'Nirvana',          al:'Nevermind',     d:'5:01',c1:'#8B0000',c2:'#2a2a2a',s:301},
+  {t:'So What',       ar:'Miles Davis',      al:'Kind of Blue',  d:'9:22',c1:'#222',   c2:'#777',   s:562},
+  {t:'Stairway',      ar:'Led Zeppelin',     al:'Led Zeppelin IV',d:'8:02',c1:'#444',  c2:'#C0392B',s:482},
+];
+var PL=[
+  {n:'Late Night Drive',m:'24 tracks',c1:'#C0392B',c2:'#111',i:'🔥',tr:[{t:'Midnight Rider',a:'Allman Brothers',d:'5:04'},{t:'Running on Empty',a:'Jackson Browne',d:'3:51'},{t:'Night Moves',a:'Bob Seger',d:'5:30'},{t:'Free Fallin\'',a:'Tom Petty',d:'4:14'},{t:'Dark Highway',a:'Eagles',d:'6:12'}]},
+  {n:'Dark Academia',m:'18 tracks',c1:'#333',c2:'#555',i:'🖤',tr:[{t:'Nocturne in Bb',a:'Chopin',d:'4:32'},{t:'Clair de Lune',a:'Debussy',d:'4:55'},{t:'Gymnopédie No.1',a:'Satie',d:'3:00'},{t:'Moonlight Sonata',a:'Beethoven',d:'6:02'},{t:'Arabesque No.1',a:'Debussy',d:'3:44'}]},
+  {n:'Alt Rock Essentials',m:'41 tracks',c1:'#8B0000',c2:'#2a2a2a',i:'🎸',tr:[{t:'Creep',a:'Radiohead',d:'3:58'},{t:'Black Hole Sun',a:'Soundgarden',d:'5:19'},{t:'Even Flow',a:'Pearl Jam',d:'4:53'},{t:'Man in the Box',a:'Alice in Chains',d:'4:45'},{t:'Come as You Are',a:'Nirvana',d:'3:38'}]},
+  {n:'Midnight Jazz',m:'30 tracks',c1:'#222',c2:'#444',i:'🌙',tr:[{t:'Autumn Leaves',a:'Bill Evans',d:'5:48'},{t:'Take Five',a:'Dave Brubeck',d:'5:24'},{t:'Round Midnight',a:'Monk',d:'5:30'},{t:'A Love Supreme',a:'Coltrane',d:'7:44'},{t:'My Fav Things',a:'Coltrane',d:'13:41'}]},
+  {n:'Power Hour',m:'55 tracks',c1:'#B03030',c2:'#111',i:'⚡',tr:[{t:'Thunderstruck',a:'AC/DC',d:'4:52'},{t:'Enter Sandman',a:'Metallica',d:'5:32'},{t:'Welcome to Jungle',a:'GN\'R',d:'4:33'},{t:'Eye of the Tiger',a:'Survivor',d:'4:04'},{t:'Back in Black',a:'AC/DC',d:'4:14'}]},
+];
+var SDB=TRACKS.map(function(t,i){return{ty:'song',ti:t.t,su:t.ar+' · '+t.al,du:t.d,c1:t.c1,c2:t.c2,idx:i};}).concat([
+  {ty:'artist',ti:'Arctic Monkeys',su:'Artist · Indie Rock',du:'',c1:'#C0392B',c2:'#8B0000',idx:2},
+  {ty:'artist',ti:'Radiohead',su:'Artist · Alternative',du:'',c1:'#333',c2:'#666',idx:1},
+  {ty:'artist',ti:'Miles Davis',su:'Artist · Jazz',du:'',c1:'#222',c2:'#555',idx:4},
+  {ty:'playlist',ti:'Late Night Drive',su:'Playlist · 24 tracks',du:'',c1:'#C0392B',c2:'#111',idx:0,pl:true},
+  {ty:'playlist',ti:'Dark Academia',su:'Playlist · 18 tracks',du:'',c1:'#333',c2:'#555',idx:1,pl:true},
+]);
+
+var curIdx=2,playing=true,shuf=false,rep=false,muted=false;
+var prog=38,vol=70,dur=253,tmr=null;
+
+// ── NAVIGATE ──
+function go(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  var pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.toggle('active',n.dataset.nav===page);});
+  document.getElementById('mainEl').scrollTop=0;
+  closeAll();
+  if(page==='search'){setTimeout(function(){var i=document.getElementById('searchInput');if(i)i.focus();},80);}
+}
+
+// All [data-nav] elements
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-nav]');
+  if(el){go(el.dataset.nav);}
+});
+
+// Search bars
+document.querySelectorAll('.sbar').forEach(function(s){
+  s.addEventListener('click',function(){go('search');});
+});
+
+// Sidebar user
+document.getElementById('sbUser').addEventListener('click',function(){go('profile');});
+
+// Playlist items
+document.querySelectorAll('.pli').forEach(function(p){
+  p.addEventListener('click',function(){openPL(parseInt(p.dataset.pl));});
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    if(t.dataset.nav) go(t.dataset.nav);
+  });
+});
+
+// Chips
+document.querySelectorAll('.chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+    c.classList.add('on');
+  });
+});
+
+// ── DROPDOWNS ──
+function closeAll(){
+  document.getElementById('pdd').classList.remove('open');
+  document.getElementById('npanel').classList.remove('open');
+}
+function toggleDD(id,closeId){
+  var el=document.getElementById(id);
+  var cl=document.getElementById(closeId);
+  cl.classList.remove('open');
+  el.classList.toggle('open');
+}
+['pb1','pb2','pb3'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('click',function(e){e.stopPropagation();toggleDD('pdd','npanel');});
+});
+['nb1','nb2','nb3'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('click',function(e){e.stopPropagation();toggleDD('npanel','pdd');});
+});
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#pdd')&&!e.target.closest('[id^=pb]')) document.getElementById('pdd').classList.remove('open');
+  if(!e.target.closest('#npanel')&&!e.target.closest('[id^=nb]')) document.getElementById('npanel').classList.remove('open');
+});
+document.getElementById('ddViewProfile').addEventListener('click',function(){closeAll();go('profile');});
+document.getElementById('clrN').addEventListener('click',function(){
+  document.querySelectorAll('.nitem').forEach(function(n){n.remove();});
+  document.querySelectorAll('.ndb').forEach(function(b){b.style.display='none';});
+});
+
+// ── PLAYLIST MODAL ──
+function openPL(idx){
+  var pl=PL[idx];
+  document.getElementById('mTit').textContent=pl.n;
+  document.getElementById('mMet').textContent=pl.m;
+  var uid='mlu'+idx;
+  document.getElementById('mArt').innerHTML='<svg viewBox="0 0 56 56" width="56" height="56"><defs><linearGradient id="'+uid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+pl.c1+'"/><stop offset="100%" stop-color="'+pl.c2+'"/></linearGradient></defs><rect width="56" height="56" fill="url(#'+uid+')" rx="6"/><text x="50%" y="62%" text-anchor="middle" fill="white" font-size="24">'+pl.i+'</text></svg>';
+  var body=document.getElementById('mBody');
+  body.innerHTML='';
+  pl.tr.forEach(function(trk,i){
+    var d=document.createElement('div');
+    d.className='mtr';
+    var gid='mtg'+idx+'_'+i;
+    d.innerHTML='<div style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--gmid);width:18px;text-align:center">'+(i+1)+'</div>'
+      +'<div style="width:34px;height:34px;border-radius:4px;overflow:hidden;flex-shrink:0"><svg viewBox="0 0 34 34" width="34" height="34"><defs><linearGradient id="'+gid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+pl.c1+'"/><stop offset="100%" stop-color="'+pl.c2+'"/></linearGradient></defs><rect width="34" height="34" fill="url(#'+gid+')" rx="4"/></svg></div>'
+      +'<div><div class="mtn'+(i===0?' now':'')+'">'+trk.t+'</div><div class="mta">'+trk.a+'</div></div>'
+      +'<div class="md">'+trk.d+'</div>';
+    (function(tt,aa){
+      d.addEventListener('click',function(){loadName(tt,aa);document.getElementById('mbg').classList.remove('open');});
+    })(trk.t,trk.a);
+    body.appendChild(d);
+  });
+  document.getElementById('mbg').classList.add('open');
+}
+document.getElementById('mClose').addEventListener('click',function(){document.getElementById('mbg').classList.remove('open');});
+document.getElementById('mbg').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+
+// ── QUICK CARDS ──
+document.querySelectorAll('.qc').forEach(function(c){
+  c.addEventListener('click',function(){
+    if(c.dataset.track!==undefined) loadTrack(parseInt(c.dataset.track));
+    else if(c.dataset.pl!==undefined) openPL(parseInt(c.dataset.pl));
+  });
+});
+
+// ── PLAY FROM ANY DATA-TRACK ELEMENT ──
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-track]');
+  if(el&&!el.dataset.nav) loadTrack(parseInt(el.dataset.track));
+});
+
+// ── TRACK LIST ──
+function buildList(){
+  var c=document.getElementById('trackList');
+  c.innerHTML='';
+  TRACKS.forEach(function(tr,i){
+    var r=document.createElement('div');
+    r.className='tr';
+    var gid='tg'+i;
+    r.innerHTML='<div class="tnum">'+( i===curIdx?'<span style="color:var(--cherry)">'+( i+1)+'</span>':(i+1))+'</div>'
+      +'<div class="tpi"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div>'
+      +'<div class="tth"><svg viewBox="0 0 40 40" width="40" height="40"><defs><linearGradient id="'+gid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+tr.c1+'"/><stop offset="100%" stop-color="'+tr.c2+'"/></linearGradient></defs><rect width="40" height="40" fill="url(#'+gid+')" rx="3"/></svg></div>'
+      +'<div><div class="tn'+(i===curIdx?' now':'')+'">'+tr.t+'</div><div class="tar">'+tr.ar+'</div></div>'
+      +'<div class="talb">'+tr.al+'</div>'
+      +'<div class="tdur">'+tr.d+'</div>'
+      +'<div class="thrt'+(i===curIdx?' lk':'')+'"><svg width="14" height="14" viewBox="0 0 24 24" '+(i===curIdx?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2"')+'><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>';
+    (function(idx2){
+      r.querySelector('.tnum').addEventListener('click',function(){loadTrack(idx2);});
+      r.querySelector('.tpi').addEventListener('click',function(){loadTrack(idx2);});
+      r.querySelector('.tn').addEventListener('click',function(){loadTrack(idx2);});
+    })(i);
+    r.querySelector('.thrt').addEventListener('click',function(e){
+      e.stopPropagation();
+      this.classList.toggle('lk');
+      var lk=this.classList.contains('lk');
+      this.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" '+(lk?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2"')+'><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    });
+    c.appendChild(r);
+  });
+}
+
+// ── SEARCH ──
+var si=document.getElementById('searchInput');
+if(si) si.addEventListener('input',function(){
+  var q=this.value.trim();
+  var def=document.getElementById('sdef'),res=document.getElementById('sres'),list=document.getElementById('slist');
+  if(!q){def.style.display='block';res.style.display='none';return;}
+  def.style.display='none'; res.style.display='block';
+  document.getElementById('shead').textContent='Results for "'+q+'"';
+  var hits=SDB.filter(function(r){return r.ti.toLowerCase().indexOf(q.toLowerCase())>=0||r.su.toLowerCase().indexOf(q.toLowerCase())>=0;});
+  list.innerHTML='';
+  if(!hits.length){list.innerHTML='<div style="padding:20px;color:var(--gmid);font-family:DM Mono,monospace;font-size:13px">No results found.</div>';return;}
+  hits.forEach(function(r){
+    var d=document.createElement('div');
+    d.className='sri';
+    var uid='sr'+Math.random().toString(36).slice(2);
+    var isCircle=r.ty==='artist';
+    d.innerHTML='<div class="sra"><svg viewBox="0 0 44 44" width="44" height="44"><defs><linearGradient id="'+uid+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+r.c1+'"/><stop offset="100%" stop-color="'+r.c2+'"/></linearGradient></defs>'+(isCircle?'<circle cx="22" cy="22" r="22" fill="url(#'+uid+'"/>':'<rect width="44" height="44" fill="url(#'+uid+')" rx="5"/>')+'</svg></div><div><div class="srn">'+r.ti+'</div><div class="srm">'+r.su+'</div></div>'+(r.du?'<div class="srd">'+r.du+'</div>':'');
+    (function(rr){d.addEventListener('click',function(){if(rr.pl)openPL(rr.idx);else loadTrack(rr.idx);});})(r);
+    list.appendChild(d);
+  });
+});
+
+// ── PLAYER ──
+function loadTrack(idx){
+  curIdx=idx;
+  var tr=TRACKS[idx];
+  document.getElementById('npT').textContent=tr.t;
+  document.getElementById('npA').textContent=tr.ar+' · '+tr.al;
+  document.getElementById('tt').textContent=tr.d;
+  dur=tr.s; prog=0; playing=true;
+  updateUI(); startTmr(); buildList();
+}
+function loadName(tt,aa){
+  document.getElementById('npT').textContent=tt;
+  document.getElementById('npA').textContent=aa;
+  prog=0; playing=true; updateUI(); startTmr();
+}
+function updateUI(){
+  var vnl=document.getElementById('vinyl'),wf=document.getElementById('wf'),ico=document.getElementById('pico');
+  if(playing){vnl.classList.add('go');wf.classList.remove('p');ico.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';}
+  else{vnl.classList.remove('go');wf.classList.add('p');ico.innerHTML='<polygon points="5,3 19,12 5,21"/>';}
+  document.getElementById('pgf').style.width=prog+'%';
+  document.getElementById('ct').textContent=fmt(Math.floor(prog/100*dur));
+}
+function startTmr(){
+  if(tmr) clearInterval(tmr);
+  if(!playing) return;
+  tmr=setInterval(function(){
+    if(!playing) return;
+    prog+=100/dur;
+    if(prog>=100){prog=0;if(rep){prog=0;}else{curIdx=shuf?Math.floor(Math.random()*TRACKS.length):(curIdx+1)%TRACKS.length;loadTrack(curIdx);return;}}
+    document.getElementById('pgf').style.width=prog+'%';
+    document.getElementById('ct').textContent=fmt(Math.floor(prog/100*dur));
+  },1000);
+}
+function fmt(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
+
+document.getElementById('play').addEventListener('click',function(){playing=!playing;updateUI();if(playing)startTmr();else clearInterval(tmr);});
+document.getElementById('prev').addEventListener('click',function(){curIdx=shuf?Math.floor(Math.random()*TRACKS.length):(curIdx-1+TRACKS.length)%TRACKS.length;loadTrack(curIdx);});
+document.getElementById('next').addEventListener('click',function(){curIdx=shuf?Math.floor(Math.random()*TRACKS.length):(curIdx+1)%TRACKS.length;loadTrack(curIdx);});
+document.getElementById('shuf').addEventListener('click',function(){shuf=!shuf;this.classList.toggle('on',shuf);});
+document.getElementById('rep').addEventListener('click',function(){rep=!rep;this.classList.toggle('on',rep);});
+document.getElementById('hbtn').addEventListener('click',function(){this.classList.toggle('off');});
+document.getElementById('pgb').addEventListener('click',function(e){var r=this.getBoundingClientRect();prog=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));document.getElementById('pgf').style.width=prog+'%';document.getElementById('ct').textContent=fmt(Math.floor(prog/100*dur));});
+document.getElementById('vb').addEventListener('click',function(e){var r=this.getBoundingClientRect();vol=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));document.getElementById('vf').style.width=vol+'%';muted=vol===0;});
+document.getElementById('vico').addEventListener('click',function(){muted=!muted;document.getElementById('vf').style.width=muted?'0%':vol+'%';});
+
+// ── GREETING ──
+(function(){
+  var d=new Date(),h=d.getHours(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var m=d.getMinutes().toString().padStart(2,'0'),ampm=h>=12?'PM':'AM',h12=h%12||12;
+  var el=document.getElementById('gtime');
+  if(el) el.textContent=days[d.getDay()]+' • '+h12+':'+m+' '+ampm;
+})();
+
+buildList();
+updateUI();
+startTmr();
+})();
+</script>
+</body>
+</html>
